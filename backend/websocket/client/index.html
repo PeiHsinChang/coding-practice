@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebSocket Client</title>
+</head>
+<body>
+    <input id="my-text" type="text" value=''/>
+  <button id="send">Send Message</button>
+
+
+
+  <script>
+    const socket = new WebSocket('ws://localhost:8080');
+
+    socket.onopen = () => {
+      console.log('✅ connected to server');
+    };
+
+    socket.onmessage = (event) => {
+      console.log('📨 from server:', event.data);
+    };
+
+    socket.onclose = () => {
+      console.log('❌ connection closed');
+    };
+
+    document.getElementById('send').addEventListener('click', () => {
+       const text= document.getElementById('my-text').value
+       console.log({text})
+      socket.send(text);
+      document.getElementById('my-text').value=''
+
+    });
+  </script>
+</body>
+</html>

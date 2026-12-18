@@ -1,0 +1,80 @@
+<!-- Vimeo iframe -->
+<header>
+    <h1>Vimeo Player API</h1>
+    <script src="https://player.vimeo.com/api/player.js"></script>
+
+</header>
+
+
+<iframe
+    id="vimeo-player"
+    src="https://player.vimeo.com/video/76979871?title=0&amp;byline=0&amp;portrait=0&amp;muted=1&amp;playsinline=1&amp;autoplay=1&amp;loop=1&amp;autopause=0"
+    width="640"
+    height="360"
+    frameborder="0"
+    allow="autoplay; fullscreen; picture-in-picture"
+    allowfullscreen>
+</iframe>
+
+
+<!-- 按鈕觸發暫停 -->
+<button id="pauseButton">Pause Video</button>
+
+<!-- <script>
+    // 取得 iframe 的元素
+    var iframe = document.getElementById('vimeo-player');
+
+    // 創建 Vimeo 播放器對象
+    var player = new Vimeo.Player(iframe);
+
+    // 當按下暫停按鈕時觸發
+    document.getElementById('pauseButton').addEventListener('click', function() {
+        player.pause().then(function() {
+            console.log(player)
+            console.log('Video paused');
+        }).catch(function(error) {
+            console.error('Error pausing video:', error);
+        });
+    });
+
+
+
+  
+
+</script> -->
+<script>
+    // 取得 iframe 元素
+    var iframe = document.getElementById('vimeo-player');
+
+    // 創建 Vimeo 播放器對象
+    var player = new Vimeo.Player(iframe);
+
+    // 取得開關按鈕
+    var toggleButton = document.getElementById('pauseButton');
+
+    // 設置按鈕的點擊事件處理器
+    toggleButton.addEventListener('click', function() {
+        console.log({player})
+        // 檢查影片是否正在播放
+        player.getPaused().then(function(paused) {
+            console.log({paused})
+            if (paused) {
+                // 如果影片是暫停狀態，則開始播放
+                player.play().then(function() {
+                    toggleButton.textContent = 'Pause';  // 更新按鈕文字為 "Pause"
+                }).catch(function(error) {
+                    console.error('Error playing video:', error);
+                });
+            } else {
+                // 如果影片是播放狀態，則暫停
+                player.pause().then(function() {
+                    toggleButton.textContent = 'Play';  // 更新按鈕文字為 "Play"
+                }).catch(function(error) {
+                    console.error('Error pausing video:', error);
+                });
+            }
+        }).catch(function(error) {
+            console.error('Error getting paused state:', error);
+        });
+    });
+</script>

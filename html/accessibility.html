@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Accessibility Dialog Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    aside[role="dialog"] {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      background: #fff;
+      border: 2px solid #333;
+      padding: 20px;
+      display: none; /* 預設隱藏 */
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    aside[role="dialog"].open {
+      display: block;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+      gap: 10px;
+    }
+    button {
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dialog Accessibility Demo</h1>
+  <button id="openDialog">Open Dialog</button>
+
+  <aside role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <h2 id="dialogTitle">Confirm Action</h2>
+    <p>Are you sure you want to continue?</p>
+    <div class="actions">
+      <button class="action-dismiss">Cancel</button>
+      <button class="action-accept">OK</button>
+    </div>
+  </aside>
+  <h1 aria-level="2" role="heading">其他內容</h1> 
+
+  <script>
+    (() => {
+        let dialog = document.querySelector('aside[role="dialog"]');
+        let openBtn = document.getElementById('openDialog');
+        let dismissBtn = dialog.querySelector('.action-dismiss');
+        let acceptBtn = dialog.querySelector('.action-accept');
+
+        // 打開 Dialog
+        openBtn.addEventListener('click', () => {
+          dialog.classList.add('open');
+          dismissBtn.focus(); // 打開時，焦點放在 Cancel
+        });
+
+        // 關閉 Dialog
+        dismissBtn.addEventListener('click', () => {
+          dialog.classList.remove('open');
+          openBtn.focus(); // 回到開啟按鈕
+        });
+
+        acceptBtn.addEventListener('click', () => {
+          alert("Confirmed!");
+          dialog.classList.remove('open');
+          openBtn.focus();
+        });
+
+        // 焦點陷阱 (Focus Trap)
+        dialog.addEventListener('keydown', function(e) {
+            let firstFocusableElement = dialog.querySelector('.action-dismiss');
+            let lastFocusableElement = dialog.querySelector('.action-accept');
+
+            if(e.key === 'Tab') {
+              if(e.shiftKey && e.target === firstFocusableElement) {
+                  e.preventDefault();
+                  lastFocusableElement.focus();
+              }
+             else
+               if(!e.shiftKey && e.target === lastFocusableElement) {
+                  e.preventDefault();
+                  firstFocusableElement.focus();
+              }
+            }
+        });
+    })();
+  </script>
+</body>
+</html>

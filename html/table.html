@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Gift Message Component</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout/3.5.0/knockout-min.js"></script>
+        <style>
+            .box {
+                border: 1px solid #ccc;
+                padding: 16px;
+                width: 300px;
+                margin-top: 20px;
+            }
+
+            .title {
+                font-weight: bold;
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+
+            .actions button {
+                margin-right: 10px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+     this is sample!!!
+             table-1
+
+        <table style="border-collapse: collapse; width: 99.9868%;" border="1">
+        <tbody>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Category of Personal Information Collected by Joie</strong></span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <p><span style="font-size: 16px;"><strong>Category of Third Parties Personal Information is Disclosed to for a Business Purpose</strong></span></p>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Identifiers.</strong></span></p>
+        <p><span style="font-size: 16px;">A real name, alias, postal address, unique personal identifier, online identifier, Internet Protocol address, email address, account name, or other similar identifiers.&nbsp;</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Affiliates</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Internet service providers</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Government entities</span></li>
+        <li><span style="font-size: 16px;">Operating systems and platforms</span></li>
+        <li><span style="font-size: 16px;">Social networks</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Personal information categories listed in the California Customer Records statute (Cal. Civ. Code § 1798.80(e))</strong></span></p>
+        <p><span style="font-size: 16px;">A name, signature, physical characteristics or description, address, telephone number, bank account number, credit card number, debit card number, or any other financial information. Personal Information does not include publicly available information that is lawfully made available to the general public from federal, state, or local government records. Note: Some personal information included in this category may overlap with other categories.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Commercial information</strong></span></p>
+        <p><span style="font-size: 16px;">Records of products or services purchased, obtained, or considered, or other purchasing or consuming histories or tendencies.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Internet or other electronic network activity</strong></span></p>
+        <p><span style="font-size: 16px;">Browsing history, search history, information on a consumer's interaction with an internet website, application, or advertisement.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Geolocation data</strong></span></p>
+        <p><span style="font-size: 16px;">Physical location or movements.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Sensory data</strong></span></p>
+        <p><span style="font-size: 16px;">Audio, electronic, visual, thermal, olfactory, or similar information.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Inferences drawn from other personal information to create a profile about a consumer</strong></span></p>
+        <p><span style="font-size: 16px;">Profile reflecting a consumer's preferences, characteristics, predispositions, behavior, attitudes, and aptitudes.</span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <ul>
+        <li><span style="font-size: 16px;">Service providers</span></li>
+        <li><span style="font-size: 16px;">Business partners</span></li>
+        <li><span style="font-size: 16px;">Payment providers</span></li>
+        <li><span style="font-size: 16px;">Advertising partners</span></li>
+        <li><span style="font-size: 16px;">Data analytics providers</span></li>
+        <li><span style="font-size: 16px;">Other users or third parties you share or interact with</span></li>
+        </ul>
+        </td>
+        </tr>
+        </tbody>
+        </table>
+        table-2
+        <table style="border-collapse: collapse; width: 99.9868%;" border="1">
+        <tbody>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Category of Personal Information Collected by Joie</strong></span></p>
+        </td>
+        <td style="width: 51.0131%;" width="319">
+        <p><span style="font-size: 16px;"><strong>Category of Third Parties Personal Information is Disclosed to for a Business Purpose</strong></span></p>
+        </td>
+        </tr>
+        <tr>
+        <td style="width: 48.9875%;" width="306">
+        <p><span style="font-size: 16px;"><strong>Identifiers.</strong></span></p>
+        <p><span style="font-size: 16px;">A real name, alias, postal address, unique personal identifier, online identifier, Internet Protocol address, email address, account name, or other similar identifiers.&nbsp;</span></p>
+        </td>
+        </tr>
+        </tbody>
+        </table>
+        <script>
+            function convertRowToHeader() {
+            // 取到目前正在執行這段程式的 <script> 节点
+            const scriptEl = document.currentScript;
+            // 往上找緊挨著的前一個元素節點（應該就是 table）
+            const table = scriptEl.previousElementSibling;
+            if (!table || table.tagName.toLowerCase() !== 'table') return;
+
+            const firstRow = table.querySelector('tr');
+            if (!firstRow) return;
+
+            Array.from(firstRow.children).forEach(cell => {
+                if (cell.tagName.toLowerCase() === 'td') {
+                const th = document.createElement('th');
+                Array.from(cell.attributes).forEach(a => th.setAttribute(a.name, a.value));
+                th.innerHTML = cell.innerHTML;
+                firstRow.replaceChild(th, cell);
+                }
+            });
+            }
+
+            // 呼叫時不需參數，會自動作用於前一個 table
+            convertRowToHeader();
+        </script>
+<!-- table first row with th -->
+<!-- <script>      
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('table').forEach(table => {
+            const firstRow = table.querySelector('tr');
+            if (!firstRow) return;
+
+            Array.from(firstRow.children).forEach(cell => {
+            if (cell.tagName.toLowerCase() === 'td') {
+                const th = document.createElement('th');
+                Array.from(cell.attributes).forEach(attr => {
+                th.setAttribute(attr.name, attr.value);
+                });
+                th.innerHTML = cell.innerHTML;
+                firstRow.replaceChild(th, cell);
+            }
+            });
+        });
+    });
+</script> -->
+
+
+
+    </body>
+
+</html>

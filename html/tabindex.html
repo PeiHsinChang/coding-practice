@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>tabindex Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .box {
+      border: 2px solid #333;
+      padding: 10px;
+      margin: 15px 0;
+    }
+    .focusable {
+      outline: 2px solid transparent;
+    }
+    .focusable:focus {
+      outline: 2px solid red;
+      background: #ffeaea;
+    }
+  </style>
+</head>
+<body>
+  <h1>tabindex Demo</h1>
+  <p>請使用 <kbd>Tab</kbd> 和 <kbd>Shift + Tab</kbd> 試試不同元素的行為。</p>
+
+  <!-- 預設可聚焦元素 -->
+  <div class="box">
+    <h2>預設可聚焦元素</h2>
+    <a href="#">這是一個 link</a><br>
+    <button>這是一個 button</button><br>
+    <input type="text" placeholder="這是一個 input">
+  </div>
+
+  <!-- tabindex="0" -->
+  <div class="box">
+    <h2>tabindex="0"</h2>
+    <div class="focusable" tabindex="0">這是一個 div（原本不能 focus，因為加了 tabindex="0" 可以用 Tab 聚焦）</div>
+    <h3 tabindex="0" class="focusable">這是一個 h3（可以被 Tab 聚焦）</h3>
+  </div>
+
+  <!-- tabindex="-1" -->
+  <div class="box">
+    <h2>tabindex="-1"</h2>
+    <div id="divNeg" class="focusable" tabindex="-1">這個 div（不會被 Tab 聚焦，但可以用 JS focus()）</div>
+    <button id="focusBtn">點我把上面 div 聚焦</button>
+  </div>
+
+  <!-- tabindex="5" -->
+  <div class="box">
+    <h2>tabindex="正整數"</h2>
+    <button tabindex="5">我 tabindex=5</button>
+    <button>我正常順序</button>
+    <button tabindex="2">我 tabindex=2</button>
+    <p>👉 當你按 Tab 時，順序會「跳掉 DOM 順序」，直接按照數字大小。</p>
+  </div>
+
+  <script>
+    // 範例：用 JS 把 tabindex="-1" 的 div 聚焦
+    document.getElementById('focusBtn').addEventListener('click', () => {
+      document.getElementById('divNeg').focus();
+    });
+  </script>
+</body>
+</html>

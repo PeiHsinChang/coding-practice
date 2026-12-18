@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>flex</title>
+        <style>
+            body {
+                margin: 0;
+                overflow-y: hidden;
+                padding: 0;
+            }
+
+            .wrap-flex {
+                text-align: center;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .header {
+                height: 50px;
+                background-color: green;
+            }
+
+            .main {
+                flex: 1;
+                /* overflow: auto; */
+            }
+
+            .footer {
+                height: 30px;
+                background-color: blue;
+            }
+
+            .container {
+                width: 100%;
+                height: fit-content;
+                /* flex: 1; */
+
+                display: flex;
+                /* height: 1000px; */
+                background-color: red;
+            }
+        </style>
+
+    </head>
+
+    <body>
+        <div class="wrap-flex">
+            <div class="header">header</div>
+            <div class="main">content
+                <div class="container">
+                    content
+
+                </div>
+
+            </div>
+            <div class="footer">footer</div>
+
+            <!-- <br> -->
+
+    </body>
+
+</html>

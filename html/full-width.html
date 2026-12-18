@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sky Color Scale</title>
+        <style>
+            .container {
+                position: relative;
+                padding: 20px;
+                max-width: 1280px;
+                margin: 0 auto;
+                background: lightgray;
+                height: 200px;
+            }
+
+            .container-b {
+                position: absolute;
+                left: 50%;
+                width: 100vw;
+                /* 滿版寬度 */
+                top: 0;
+                bottom: 0;
+                transform: translateX(-50%);
+                background: lightblue;
+                /* height: 100px; */
+
+            }
+
+            .container-c {
+                position: relative;
+                /* 維持版心結構 */
+                background: white;
+                display: flex;
+                /* justify-content: center; */
+                /* z-index: 100; */
+                border: 2px solid red;
+                /* z-index: -100; */
+
+
+            }
+
+            .container-d {
+                position: relative;
+                width: 100vw;
+                left: 50%;
+                margin-left: -50vw;
+
+            }
+
+            .container-e {
+                position: relative;
+                /* 維持版心結構 */
+                background: white;
+                display: flex;
+                /* justify-content: center; */
+                /* z-index: 100; */
+                border: 2px solid red;
+                /* z-index: -100; */
+                width: 1280px;
+                display: flex;
+                justify-content: center;
+                margin-left: auto;
+                margin-right: auto;
+
+
+            }
+
+            /* BFC */
+            section {
+                height: 150px;
+            }
+
+            .box {
+                background-color: rgb(224, 206, 247);
+                border: 5px solid rebeccapurple;
+            }
+
+            .box[style] {
+                background-color: aliceblue;
+                border: 5px solid steelblue;
+            }
+
+            .float {
+                float: left;
+                width: 200px;
+                height: 100px;
+                background-color: rgba(255, 255, 255, .5);
+                border: 1px solid black;
+                padding: 10px;
+            }
+
+
+
+
+            .box-a {
+                margin-top: 50px;
+                background: lightblue;
+                margin-bottom: 30px;
+                height: 50px;
+            }
+
+            .box-b {
+                background: lightgreen;
+                margin-top: 50px;
+                height: 50px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+            這裡是版心內容123
+            <div class="container-b">
+                <div class="container-c">
+                    這裡是版心內容123
+                </div>
+            </div>
+            <!-- <div class="container-d">
+                <div class="container-456">
+                    這裡是版心內容456 
+                </div>
+            </div> -->
+        </div>
+        -----------------------------
+        <div class="container">
+            這裡是版心內容123
+            <div class="container-d">
+                <div class="container-e">
+                    這裡是版心內容123
+                </div>
+            </div>
+
+        </div>
+        ------------BFC--float----------------
+        <section>
+            <div class="box">
+                <div class="float">I am a floated box!</div>
+                <p>I am content inside the container.</p>
+            </div>
+        </section>
+        <section>
+            <div class="box" style="overflow:auto">
+                <div class="float">I am a floated box!</div>
+                <p>I am content inside the <code>overflow:auto</code> container.</p>
+            </div>
+        </section>
+        <section>
+            <div class="box" style="display:flow-root">
+                <div class="float">I am a floated box!</div>
+                <p>I am content inside the <code>display:flow-root</code> container.</p>
+            </div>
+        </section>
+        ------------BFC-marging-----------------
+
+        <div class="box-a">A</div>
+        <div class="box-b">B</div>
+
+
+        <div class="box-a">A</div>
+        <div>
+            <div class="box-b" onclick="test();">B</div>
+        </div>
+        <script>
+            function test() {
+                console.log('test');
+            }
+        </script>
+
+
+        ------------IFC-inline formating calculating-----------------
+        <!-- 通常垂直會塌陷 -->
+        <style>
+            .wrap {
+                border: 2px solid red;
+                display: inline-block;
+                /* height: 50px; */
+                /* margin: 50px; */
+                /* vertical-align: middle; */
+
+            }
+
+            .text {
+                background-color: lightblue;
+            }
+
+            .text--margin {
+                margin: 50px;
+            }
+
+            .img {
+                width: 100px;
+                height: 100px;
+                vertical-align: middle;
+            }
+
+            .wrap--lineheight {
+                border: 2px solid blue;
+                display: inline-block;
+                height: 50px;
+
+            }
+
+            .text--lineheight {
+                line-height: 40px;
+                background-color: pink;
+                vertical-align: middle;
+            }
+        </style>
+        <br>
+        <div class="wrap">
+            <span class="text">這是第一行</span>
+            <span class="text">這是第二行</span>
+        </div>
+        <br>
+        <div class="wrap">
+            <span class="text--margin">這是第一行</span>
+            <span class="text--margin">這是第二行</span>
+        </div>
+        <br>
+        <div class="wrap">
+            <img class="img">這是第一行</span>
+            <span class="text--margin">這是第二行</span>
+        </div>
+
+        <br>
+        <div class="wrap--lineheight">
+            <span class="text--lineheight">這是第一行</span>
+            <span class="text--lineheight">這是第二行</span>
+        </div>
+    </body>
+
+</html>

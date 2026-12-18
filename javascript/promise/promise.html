@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script>
+      // 第 2 題：手寫 Promise.allSettled
+      // 請手寫實作 myAllSettled(promises)，行為比照 Promise.allSettled：
+
+      // 接受一個可迭代物件（如陣列），元素可能是 Promise 或一般值。
+
+      // 等待所有 Promise 都 settled（fulfilled 或 rejected）後，回傳一個 fulfilled 的 Promise，其值為依序對應的結果物件陣列：
+
+      // 成功時：{ status: "fulfilled", value }
+
+      // 失敗時：{ status: "rejected", reason }
+
+      // 空陣列時應回傳 resolve 為 [] 的 Promise。
+
+      // JavaScript
+      function myAllSettled(promises) {
+        return new Promise((resolve) => {
+          const items = Array.from(promises);
+          if (items.length === 0) {
+            resolve([]);
+            return;
+          }
+
+          const results = new Array(items.length);
+          let completedCount = 0;
+
+          items.forEach((item, index) => {
+            Promise.resolve(item).then(
+              (value) => {
+                results[index] = { status: "fulfilled", value };
+                completedCount += 1;
+                if (completedCount === items.length) {
+                  resolve(results);
+                }
+              },
+              (reason) => {
+                results[index] = { status: "rejected", reason };
+                completedCount += 1;
+                if (completedCount === items.length) {
+                  resolve(results);
+                }
+              },
+            );
+          });
+        });
+      }
+      // 重點解析：
+
+      // 使用 Promise.resolve(item) 包裝元素，確保非 Promise 值也能統一走 .then 流程。
+
+      // 以 results[index] 依原始索引填入，避免非同步完成先後順序導致陣列亂序。
+
+      // 透過 completedCount 計數而非 results.length 判斷是否全數完成（稀疏陣列或亂序賦值時 length 不可靠）。
+    </script>
+  </head>
+  <body></body>
+</html>

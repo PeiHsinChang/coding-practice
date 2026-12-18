@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jQuery UI Widget Example</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery UI -->
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script>
+
+        $(document).ready(function() {
+            $.widget("custom.colorChanger", {
+                options: {
+                    color: "blue"  // 預設顏色
+                },
+
+                _create: function() {
+                    console.log("create");
+                    this.element.css("color", this.options.color);  // 設置初始顏色
+                    this._on(this.element, {
+                        click: "changeColor"  // 點擊元素時觸發 changeColor 方法
+                    });
+                },
+
+                changeColor: function() {
+                    console.log("changeColor");
+
+                    // 每次點擊時更改顏色
+                    this.element.css("color", this.options.color === "blue" ? "green" : "blue");
+                }
+            });
+
+            // 初始化 widget
+            $("#example").colorChanger({
+                color: "green"  // 指定初始顏色為藍色
+            });
+        });
+    </script>
+</head>
+<body>
+    <div id="example">Click me!</div>
+</body>
+</html>

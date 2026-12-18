@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sky Color Scale</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                padding: 20px;
+            }
+
+            .palette {
+                width: 250px;
+            }
+
+            .title {
+                color: darkgreen;
+                font-weight: bold;
+                font-size: 24px;
+                margin-bottom: 4px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+
+            .color-step {
+                display: flex;
+                align-items: center;
+                font-weight: bold;
+            }
+
+            .step-number {
+                width: 60px;
+                background: white;
+                color: #2a2a2a;
+                text-align: left;
+                padding: 10px;
+                box-sizing: border-box;
+            }
+
+            .color-box {
+                flex: 1;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                color: white;
+                position: relative;
+                box-sizing: border-box;
+            }
+
+            .is-base {
+                border: 3px solid #253B80;
+            }
+
+            .base-tag {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 12px;
+                background: white;
+                color: #2a2a2a;
+                padding: 2px 6px;
+                border-radius: 3px;
+                font-weight: bold;
+            }
+
+            /* Light text override */
+            .light-text {
+                color: black !important;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="palette">
+            <div class="title">NEW</div>
+            <div class="subtitle">Sky</div>
+
+            <div class="color-step">
+                <div class="step-number">900</div>
+                <div class="color-box" style="background: #004E8C">#004E8C</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">800</div>
+                <div class="color-box" style="background: #006DAC">#006DAC</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">700</div>
+                <div class="color-box" style="background: #007EC0">#007EC0</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">600</div>
+                <div class="color-box" style="background: #0090D3">#0090D3</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">500</div>
+                <div class="color-box" style="background: #009EE1">#009EE1</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">400</div>
+                <div class="color-box is-base" style="background: #00ACE5">
+                    #00ACE5
+                    <span class="base-tag">Base Colour</span>
+                </div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">300</div>
+                <div class="color-box" style="background: #42BAE8">#42BAE8</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">200</div>
+                <div class="color-box" style="background: #79CDEF">#79CDEF</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">100</div>
+                <div class="color-box is-base" style="background: #B9E2F8">
+                    #B9E2F8
+                    <span class="base-tag">Base Colour</span>
+                </div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">50</div>
+                <div class="color-box light-text" style="background: #DFF3FB">#DFF3FB</div>
+            </div>
+            <div class="color-step">
+                <div class="step-number">25</div>
+                <div class="color-box light-text" style="background: #F0FBFF">#F0FBFF</div>
+            </div>
+        </div>
+    </body>
+
+</html>

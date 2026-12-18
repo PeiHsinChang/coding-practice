@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Gift Message Component</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout/3.5.0/knockout-min.js"></script>
+        <style>
+            .box {
+                border: 1px solid #ccc;
+                padding: 16px;
+                width: 300px;
+                margin-top: 20px;
+            }
+
+            .title {
+                font-weight: bold;
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+
+            .actions button {
+                margin-right: 10px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="box" data-bind="css: { active: hasMessage() }">
+            <div class="title">🎁 禮物訊息</div>
+
+            <!-- ko ifnot: hasMessage -->
+            <div>
+                💬 請輸入訊息：<br>
+                <input type="text" data-bind="value: messageInput, valueUpdate: 'afterkeydown'" />
+                <br><br>
+                <button data-bind="click: saveMessage">儲存</button>
+            </div>
+            <!-- /ko -->
+
+            <!-- ko if: hasMessage -->
+            <div>
+                <p>訊息內容：<strong data-bind="text: savedMessage"></strong></p>
+                <div class="actions">
+                    <button data-bind="click: editMessage">編輯</button>
+                    <button data-bind="click: deleteMessage">刪除</button>
+                </div>
+            </div>
+            <!-- /ko -->
+
+        </div>
+
+        <script>
+            function GiftMessageViewModel() {
+                console.log("GiftMessageViewModel initialized", this);
+                this.messageInput = ko.observable("");
+                this.savedMessage = ko.observable("");
+                this.hasMessage = ko.computed(() => this.savedMessage() !== "");
+
+                this.saveMessage = () => {
+                    if (this.messageInput().trim() !== "") {
+                        this.savedMessage(this.messageInput());
+                    }
+                };
+
+                this.editMessage = () => {
+                    this.messageInput(this.savedMessage());
+                    this.savedMessage(""); // 回到填寫模式
+                };
+
+                this.deleteMessage = () => {
+                    this.messageInput("");
+                    this.savedMessage("");
+                };
+            }
+
+            ko.applyBindings(new GiftMessageViewModel());
+        </script>
+
+    </body>
+
+</html>

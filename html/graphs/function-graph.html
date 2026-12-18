@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>函數線圖示例</title>
+  <style>
+    body {
+      background: #0c111b;
+      color: #e9eef5;
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 6px;
+      font-size: 14px;
+      margin-right: 10px;
+    }
+    canvas {
+      background: #0f151f;
+      border: 1px solid #1b2231;
+      border-radius: 10px;
+      display: block;
+      max-width: 600px;
+    }
+  </style>
+</head>
+<body>
+  <h1>函數繪圖：y = f(x)</h1>
+  <div class="controls">
+    <label>X 值（初始點）：
+      <input type="number" id="xInput" value="3" step="0.1" />
+    </label>
+    <label>函數（用 x 表示）：
+      <input type="text" id="funcInput" value="3 * x" />
+    </label>
+    <button id="plotBtn">繪製線圖</button>
+  </div>
+  <canvas id="plane" width="600" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('plane');
+    const ctx = canvas.getContext('2d');
+    const xInput = document.getElementById('xInput');
+    const funcInput = document.getElementById('funcInput');
+    const plotBtn = document.getElementById('plotBtn');
+
+    const bounds = { xmin: -10, xmax: 10, ymin: -10, ymax: 10 };
+    const margin = 40;
+
+    function worldToScreen(x, y, width, height, scaleX, scaleY, originX, originY) {
+      return {
+        sx: originX + x * scaleX,
+        sy: originY - y * scaleY
+      };
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 計算比例
+      const scaleX = (w - margin * 2) / (bounds.xmax - bounds.xmin);
+      const scaleY = (h - margin * 2) / (bounds.ymax - bounds.ymin);
+      const originX = w / 2;
+      const originY = h / 2;
+
+      // 畫背景
+      ctx.fillStyle = '#0f151f';
+      ctx.fillRect(0, 0, w, h);
+
+      // 畫網格
+      ctx.strokeStyle = '#2a2f39';
+      ctx.lineWidth = 1;
+      for (let x = bounds.xmin; x <= bounds.xmax; x++) {
+        const pos = worldToScreen(x, 0, w, h, scaleX, scaleY, originX, originY).sx;
+        ctx.beginPath();
+        ctx.moveTo(pos, margin);
+        ctx.lineTo(pos, h - margin);
+        ctx.stroke();
+      }
+      for (let y = bounds.ymin; y <= bounds.ymax; y++) {
+        const pos = worldToScreen(0, y, w, h, scaleX, scaleY, originX, originY).sy;
+        ctx.beginPath();
+        ctx.moveTo(margin, pos);
+        ctx.lineTo(w - margin, pos);
+        ctx.stroke();
+      }
+
+      // 畫座標軸
+      ctx.strokeStyle = '#e9eef5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(margin, originY);
+      ctx.lineTo(w - margin, originY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(originX, margin);
+      ctx.lineTo(originX, h - margin);
+      ctx.stroke();
+
+      // 取輸入值
+      const baseX = parseFloat(xInput.value);
+      const funcStr = funcInput.value;
+
+      // 產生 10 個點
+      const points = [];
+      const step = 1;
+      for (let i = 0; i < 10; i++) {
+        const x = baseX + i * step;
+        let y;
+        try {
+          // 用 Function 動態生成 y
+          y = Function('x', `return ${funcStr};`)(x);
+        } catch (err) {
+          y = 0;
+        }
+        points.push({ x, y });
+      }
+
+      // 畫線
+      ctx.strokeStyle = '#6aa6ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      points.forEach((p, i) => {
+        const { sx, sy } = worldToScreen(p.x, p.y, w, h, scaleX, scaleY, originX, originY);
+        if (i === 0) {
+          ctx.moveTo(sx, sy);
+        } else {
+          ctx.lineTo(sx, sy);
+        }
+      });
+      ctx.stroke();
+
+      // 畫點
+      ctx.fillStyle = '#ffcc66';
+      points.forEach(p => {
+        const { sx, sy } = worldToScreen(p.x, p.y, w, h, scaleX, scaleY, originX, originY);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    plotBtn.addEventListener('click', draw);
+    window.addEventListener('resize', draw);
+
+    draw();
+  </script>
+</body>
+</html>

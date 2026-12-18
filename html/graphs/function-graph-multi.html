@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>多條函數線圖：y = f(x)</title>
+  <style>
+    :root{
+      --bg:#0b0f16; --panel:#111624; --edge:#1b2231; --text:#e9eef5; --muted:#9aa6bd;
+      --axis:#e9eef5; --grid:#283044; --point:#ffd166;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;background:radial-gradient(1200px 900px at 15% 0%, #12172a, var(--bg));color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial}
+    h1{margin:0 0 10px;font-size:20px;letter-spacing:.2px}
+    .wrap{max-width:1200px;margin:auto;display:grid;gap:16px;grid-template-columns:420px 1fr}
+    @media (max-width: 980px){.wrap{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 30%),var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 12px 20px rgba(0,0,0,.25)}
+    .muted{color:var(--muted)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .series-list{display:grid;gap:10px;margin-top:10px}
+    .series{display:grid;gap:8px;border:1px solid #1f2740;border-radius:12px;padding:10px;background:#0f1424}
+    .series .head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+    .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid #2a3559;background:#0e1427;padding:4px 8px;border-radius:999px}
+    .swatch{inline-size:12px;block-size:12px;border-radius:3px;border:1px solid rgba(255,255,255,.25)}
+    .fields{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+    label{font-size:12px;color:var(--muted)}
+    input[type="number"],input[type="text"]{
+      width:100%;padding:8px 10px;border-radius:10px;border:1px solid #24314a;background:#0d1323;color:var(--text);outline:none
+    }
+    input:focus{border-color:#3c66ff;box-shadow:0 0 0 3px rgba(60,102,255,.2)}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{padding:9px 12px;border-radius:10px;border:1px solid #2a3559;background:#122046;color:var(--text);cursor:pointer;font-weight:600}
+    .primary{background:#163474;border-color:#2c57b7}
+    .ghost{background:#0f1424}
+    .danger{background:#3a1420;border-color:#7a2740}
+    .tight{padding:6px 9px;font-size:12px}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px}
+    .stack{display:grid;gap:10px}
+    canvas{width:100%;height:clamp(360px,58vh,700px);display:block;border-radius:14px;background:#0b1120;border:1px solid var(--edge)}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .legend .chip{cursor:default}
+    .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;background:#0a1223;border:1px solid #1f2c4e;padding:2px 6px;border-radius:6px;color:#cfe2ff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>多條函數線圖（可追加多組 <span class="kbd">x₀</span> 與 <span class="kbd">y=f(x)</span>）</h1>
+      <div class="muted">每組輸入會從 <b>x₀</b> 開始，以固定步長取 10 個點，並畫在同一座標上。</div>
+
+      <div class="btns">
+        <button id="addSeries" class="primary">＋ 新增一條函數</button>
+        <button id="plotAll" class="ghost">繪製全部（Enter）</button>
+        <button id="clearAll" class="danger">清空全部</button>
+      </div>
+
+      <div class="hint">預設座標範圍 <b>−10…10</b>，點數 <b>10</b>，步長 <b>1</b>。支援 <code>Math.sin(x)</code>、<code>x*x</code>、<code>3*x</code> 等表達式。</div>
+
+      <div class="stack" style="margin-top:10px">
+        <div class="row">
+          <div>
+            <label>每條線點數</label>
+            <input id="pointsCount" type="number" min="2" max="200" value="10"/>
+          </div>
+          <div>
+            <label>步長（Δx）</label>
+            <input id="stepSize" type="number" step="0.1" value="1"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>X 範圍（最小）</label>
+            <input id="xmin" type="number" step="0.5" value="-10"/>
+          </div>
+          <div>
+            <label>X 範圍（最大）</label>
+            <input id="xmax" type="number" step="0.5" value="10"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Y 範圍（最小）</label>
+            <input id="ymin" type="number" step="0.5" value="-10"/>
+          </div>
+          <div>
+            <label>Y 範圍（最大）</label>
+            <input id="ymax" type="number" step="0.5" value="10"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="series-list" id="seriesList" aria-live="polite"></div>
+
+      <div class="hint">小技巧：在任一輸入框按 <span class="kbd">Enter</span> 也會重新繪製。</div>
+    </section>
+
+    <section class="card">
+      <canvas id="plane" aria-label="多函數線圖"></canvas>
+      <div class="legend" id="legend"></div>
+    </section>
+  </div>
+
+  <template id="seriesTpl">
+    <div class="series">
+      <div class="head">
+        <span class="chip"><span class="swatch"></span><span class="label">Series</span></span>
+        <div>
+          <button class="tight ghost upBtn" title="上移">▲</button>
+          <button class="tight ghost downBtn" title="下移">▼</button>
+          <button class="tight danger removeBtn" title="刪除此線">刪除</button>
+        </div>
+      </div>
+      <div class="fields">
+        <div>
+          <label>x₀（起點）</label>
+          <input type="number" class="x0" value="3" step="0.1"/>
+        </div>
+        <div>
+          <label>函數 y = f(x)</label>
+          <input type="text" class="expr" value="3*x" />
+        </div>
+      </div>
+      <div class="btns">
+        <button class="ghost drawBtn">只繪此線</button>
+        <button class="ghost addAfterBtn">在下方新增</button>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // ——— 基本參數 ———
+    const canvas = document.getElementById('plane');
+    const ctx = canvas.getContext('2d');
+    let DPR = Math.max(1, window.devicePixelRatio || 1);
+
+    const seriesList = document.getElementById('seriesList');
+    const legend = document.getElementById('legend');
+    const tpl = document.getElementById('seriesTpl');
+
+    const pointsCountEl = document.getElementById('pointsCount');
+    const stepSizeEl = document.getElementById('stepSize');
+    const xminEl = document.getElementById('xmin');
+    const xmaxEl = document.getElementById('xmax');
+    const yminEl = document.getElementById('ymin');
+    const ymaxEl = document.getElementById('ymax');
+
+    const addBtn = document.getElementById('addSeries');
+    const plotAllBtn = document.getElementById('plotAll');
+    const clearAllBtn = document.getElementById('clearAll');
+
+    const margin = 42;
+    let cw, ch, originX, originY, scaleX, scaleY;
+
+    function getBounds(){
+      const xmin = parseFloat(xminEl.value), xmax = parseFloat(xmaxEl.value);
+      const ymin = parseFloat(yminEl.value), ymax = parseFloat(ymaxEl.value);
+      return { xmin, xmax, ymin, ymax };
+    }
+
+    // ——— 顏色：依序取不同色相 ———
+    function colorForIndex(i){
+      const h = (i * 57) % 360;  // 漂亮的間隔
+      return `hsl(${h} 70% 60%)`;
+    }
+
+    // ——— 畫布尺寸 & 變換 ———
+    function resizeCanvas(){
+      const rect = canvas.getBoundingClientRect();
+      cw = Math.max(300, rect.width);
+      ch = Math.max(320, rect.height);
+
+      canvas.width = Math.round(cw * DPR);
+      canvas.height = Math.round(ch * DPR);
+      canvas.style.width = cw + 'px';
+      canvas.style.height = ch + 'px';
+
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const { xmin, xmax, ymin, ymax } = getBounds();
+      const usableW = cw - margin*2;
+      const usableH = ch - margin*2;
+      scaleX = usableW / (xmax - xmin);
+      scaleY = usableH / (ymax - ymin);
+      originX = margin + (-xmin) * scaleX;
+      originY = margin + (ymax) * scaleY;
+      drawAll();
+    }
+
+    function W2S(x,y){
+      return { sx: originX + x*scaleX, sy: originY - y*scaleY };
+    }
+
+    // ——— 背景、網格、座標軸 ———
+    function drawFrame(){
+      ctx.clearRect(0,0,cw,ch);
+      // 背景
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0,0,cw,ch);
+      ctx.strokeStyle = '#1b2231';
+      ctx.strokeRect(0.5,0.5,cw-1,ch-1);
+
+      const { xmin, xmax, ymin, ymax } = getBounds();
+
+      // 網格
+      ctx.strokeStyle = '#283044';
+      ctx.lineWidth = 1;
+      const step = niceStep((xmax-xmin)/10);
+      // 垂直線
+      for(let x = Math.ceil(xmin/step)*step; x<=xmax; x+=step){
+        const { sx } = W2S(x,0);
+        ctx.beginPath(); ctx.moveTo(sx, margin); ctx.lineTo(sx, ch - margin); ctx.stroke();
+      }
+      // 水平線
+      for(let y = Math.ceil(ymin/step)*step; y<=ymax; y+=step){
+        const { sy } = W2S(0,y);
+        ctx.beginPath(); ctx.moveTo(margin, sy); ctx.lineTo(cw - margin, sy); ctx.stroke();
+      }
+
+      // 座標軸
+      ctx.strokeStyle = '#e9eef5';
+      ctx.lineWidth = 2;
+      // X
+      if (ymin < 0 && ymax > 0){
+        const { sy } = W2S(0,0);
+        ctx.beginPath(); ctx.moveTo(margin, sy); ctx.lineTo(cw - margin, sy); ctx.stroke();
+      }
+      // Y
+      if (xmin < 0 && xmax > 0){
+        const { sx } = W2S(0,0);
+        ctx.beginPath(); ctx.moveTo(sx, margin); ctx.lineTo(sx, ch - margin); ctx.stroke();
+      }
+    }
+
+    function niceStep(range){
+      // 產生好看的刻度（1,2,5序列）
+      const raw = range/5;
+      const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+      const frac = raw / pow;
+      let nice;
+      if (frac < 1.5) nice = 1;
+      else if (frac < 3.5) nice = 2;
+      else if (frac < 7.5) nice = 5;
+      else nice = 10;
+      return nice * pow;
+    }
+
+    // ——— 資料產生與繪製 ———
+    function evalY(expr, x){
+      // 只提供 x 與 Math，避免全域污染
+      try{
+        // eslint-disable-next-line no-new-func
+        return Function('x','Math',`return (${expr});`)(x, Math);
+      }catch(e){
+        return NaN;
+      }
+    }
+
+    function genSeriesPoints(x0, expr, count, step){
+      const pts = [];
+      for(let i=0;i<count;i++){
+        const x = x0 + i*step;
+        const y = evalY(expr, x);
+        pts.push({x, y});
+      }
+      return pts;
+    }
+
+    function drawSeries(points, stroke, drawPoints=true){
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      for(const p of points){
+        const { sx, sy } = W2S(p.x, p.y);
+        // clip：若超出畫布不畫點但可斷開
+        if (sx < margin || sx > cw - margin || sy < margin || sy > ch - margin){
+          started = false; // 斷線
+          continue;
+        }
+        if(!started){ ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+
+      if(drawPoints){
+        ctx.fillStyle = '#ffd166';
+        for(const p of points){
+          const { sx, sy } = W2S(p.x, p.y);
+          if (sx < margin || sx > cw - margin || sy < margin || sy > ch - margin) continue;
+          ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function seriesNodes(){
+      return Array.from(seriesList.querySelectorAll('.series'));
+    }
+
+    function readSeriesFromDOM(){
+      return seriesNodes().map((node, idx)=>({
+        x0: parseFloat(node.querySelector('.x0').value),
+        expr: node.querySelector('.expr').value.trim(),
+        color: colorForIndex(idx),
+        labelNode: node.querySelector('.label'),
+        swatchNode: node.querySelector('.swatch'),
+      }));
+    }
+
+    function updateLegend(seriesArr){
+      legend.innerHTML = '';
+      seriesArr.forEach((s, i)=>{
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        const sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = s.color;
+        const text = document.createElement('span');
+        text.textContent = `#${i+1}  y = ${s.expr}  (x₀=${s.x0})`;
+        chip.appendChild(sw); chip.appendChild(text);
+        legend.appendChild(chip);
+      });
+    }
+
+    function drawAll(){
+      drawFrame();
+      const count = Math.max(2, parseInt(pointsCountEl.value, 10) || 10);
+      const step = parseFloat(stepSizeEl.value) || 1;
+
+      const seriesArr = readSeriesFromDOM();
+      // 更新每個卡片上的色塊與標籤
+      seriesNodes().forEach((node, i)=>{
+        node.querySelector('.swatch').style.background = seriesArr[i].color;
+        node.querySelector('.label').textContent = `#${i+1}  y = ${seriesArr[i].expr}`;
+      });
+
+      updateLegend(seriesArr);
+
+      seriesArr.forEach((s)=>{
+        const pts = genSeriesPoints(s.x0, s.expr, count, step);
+        drawSeries(pts, s.color, true);
+      });
+    }
+
+    // ——— 事件：增刪移、繪圖 ———
+    function addSeries(atIndex = null, preset = {x0:3, expr:'3*x'}){
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      const idx = seriesNodes().length;
+      node.querySelector('.swatch').style.background = colorForIndex(idx);
+      node.querySelector('.label').textContent = `#${idx+1}  y = ${preset.expr}`;
+      node.querySelector('.x0').value = preset.x0;
+      node.querySelector('.expr').value = preset.expr;
+
+      // 事件
+      node.querySelector('.removeBtn').addEventListener('click', ()=>{
+        node.remove(); drawAll();
+      });
+      node.querySelector('.upBtn').addEventListener('click', ()=>{
+        const prev = node.previousElementSibling;
+        if(prev) seriesList.insertBefore(node, prev);
+        drawAll();
+      });
+      node.querySelector('.downBtn').addEventListener('click', ()=>{
+        const next = node.nextElementSibling;
+        if(next) seriesList.insertBefore(next, next.nextElementSibling);
+        drawAll();
+      });
+      node.querySelector('.drawBtn').addEventListener('click', ()=>{
+        drawFrame();
+        const count = Math.max(2, parseInt(pointsCountEl.value,10) || 10);
+        const step = parseFloat(stepSizeEl.value) || 1;
+        const x0 = parseFloat(node.querySelector('.x0').value);
+        const expr = node.querySelector('.expr').value.trim();
+        const color = colorForIndex(Array.from(seriesList.children).indexOf(node));
+        // 也更新圖例只顯示該條
+        legend.innerHTML = '';
+        const chip = document.createElement('span'); chip.className='chip';
+        const sw = document.createElement('span'); sw.className='swatch'; sw.style.background = color;
+        const text = document.createElement('span'); text.textContent = `y = ${expr}  (x₀=${x0})`;
+        chip.appendChild(sw); chip.appendChild(text); legend.appendChild(chip);
+
+        const pts = genSeriesPoints(x0, expr, count, step);
+        drawSeries(pts, color, true);
+      });
+      node.querySelector('.addAfterBtn').addEventListener('click', ()=>{
+        const hereIdx = Array.from(seriesList.children).indexOf(node);
+        addSeries(hereIdx+1, { x0: 2, expr: '2*x' });
+      });
+
+      // 輸入即時重繪 / Enter 也重繪
+      node.querySelectorAll('input').forEach(inp=>{
+        inp.addEventListener('input', drawAll);
+        inp.addEventListener('keydown', e=>{ if(e.key==='Enter') drawAll(); });
+      });
+
+      if(atIndex===null || atIndex>=seriesList.children.length){
+        seriesList.appendChild(node);
+      }else{
+        seriesList.insertBefore(node, seriesList.children[atIndex]);
+      }
+      drawAll();
+    }
+
+    // 全域控制
+    [pointsCountEl, stepSizeEl, xminEl, xmaxEl, yminEl, ymaxEl].forEach(el=>{
+      el.addEventListener('input', ()=>{ resizeCanvas(); });
+      el.addEventListener('keydown', e=>{ if(e.key==='Enter') resizeCanvas(); });
+    });
+
+    addBtn.addEventListener('click', ()=> addSeries(null, { x0:3, expr:'3*x' }));
+    plotAllBtn.addEventListener('click', drawAll);
+    clearAllBtn.addEventListener('click', ()=>{ seriesList.innerHTML=''; legend.innerHTML=''; drawFrame(); });
+
+    // 視窗尺寸變動
+    window.addEventListener('resize', resizeCanvas, { passive:true });
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Enter') drawAll(); });
+
+    // ——— 初始：放兩條示例（你舉的 x1=3,y1=3*x、x2=2,y2=2*x） ———
+    addSeries(null, { x0:3, expr:'3*x' });
+    addSeries(null, { x0:2, expr:'2*x' });
+
+    // 設定初始畫布
+    resizeCanvas();
+  </script>
+</body>
+</html>

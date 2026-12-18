@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        html {
+            overflow-y: scroll;
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        .section-1 {
+            background-color: #f0f0f0;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+
+        .section-2 {
+            background-color: #e0e0e0;
+            padding: 20px;
+            border: 1px solid #bbb;
+         
+        }
+
+    </style>
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Your JavaScript code here will execute after the DOM is ready
+            console.log("DOM is ready!");
+        });
+    </script>
+</head>
+<body>
+    <a href="#section-1">Go to Section 1</a>
+    <a href="#section-2">Go to Section 2</a>
+    <section id="section-1" class="section-1">
+        <h1>Scroll Example 1</h1>
+        <p>This is an example of a scrollable section.</p>
+        <div style="height: 1000px; overflow-y: scroll;" >
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <p>More content to scroll through. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <p>Even more content to ensure scrolling works. Lorem ipsum dolor sit amet, consectetur    
+    </section> 
+    <section id="section-2" class="section-2">
+        <h1>Scroll Example 2</h1>
+        <p>This is an example of a scrollable section.</p>
+        <div style="height: 1000px; overflow-y: scroll;" >
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <p>More content to scroll through. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <p>Even more content to ensure scrolling works. Lorem ipsum dolor sit amet, consectetur    
+    </section>        
+</body>
+</html>

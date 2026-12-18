@@ -1,0 +1,47 @@
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+<script>
+var a = 123;
+
+var bar = function() {
+
+  console.log( this.a );
+};
+
+var foo = function() {
+//   var a = 123;
+  this.bar();
+};
+
+foo();
+</script>
+</head>
+<body>
+    123
+</body>
+</html> -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>使用JavaScript更改網站標題，使用document.title</title>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        <script>
+            function change_title() {
+                 var change_title_value=document.getElementById('change_title_value').value;
+                 document.title=change_title_value;
+            }
+        </script>
+    </head>
+    
+    <body>
+        原標題：使用JavaScript更改網站標題，使用document.title<br />
+        更改後標題：<input id="change_title_value" type="text" /><br /> 
+        <input type="button" value="更換標題" onclick="change_title()"/>
+    </body>
+</html>

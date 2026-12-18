@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>使用JavaScript更改網站標題，使用document.title</title>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        <script>
+            // 建立 Map
+            let myMap = new Map(); // 建立空的 Map
+            myMap = new Map([
+            [1, 'one'],
+            [2, 'two'],
+            ]); // 建立 Map 時直接代入內容
+
+            let keyString = 'a string',
+            keyObj = {},
+            keyFunc = function () {};
+
+            console.log(myMap);
+
+            // 透過 .set(key, value) 來在 Map 中添加屬性
+            myMap.set(keyString, 'value associated with string');
+            console.log(myMap);
+            
+            myMap.set(keyObj, 'value associated with object');
+            console.log(myMap);
+
+            myMap.set(keyFunc, 'value associated with function');
+            console.log(myMap);
+
+            // 方法
+            
+            console.log(myMap.has(keyString)); // true，透過 .has 判斷該 Map 中是否有某一屬性
+
+            console.log(myMap.size); //  3，透過 .size 來取得 Map 內的屬性數目
+            console.log(myMap.get(keyString)); // 使用 .get(key) 可取得屬性的內容
+            myMap.delete(keyString); // 刪除 Map 中的某個屬性，成功刪除回傳 true，否則 false
+            myMap.clear(); // 清空整個 Map
+        </script>
+    </head>
+    
+    <body>
+        原標題：使用JavaScript更改網站標題，使用document.title<br />
+        更改後標題：<input id="change_title_value" type="text" /><br /> 
+        <input type="button" value="更換標題" onclick="change_title()"/>
+    </body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>四象限座標（可輸入 X/Y）</title>
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --card: #121419;
+      --muted: #99a2ad;
+      --text: #e9eef5;
+      --accent: #6aa6ff;
+      --accent-2: #9be37f;
+      --danger: #ff7272;
+      --grid: #2a2f39;
+      --axis: #e9eef5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px;
+      color: var(--text); background: radial-gradient(1200px 800px at 20% 0%, #131824, var(--bg));
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
+      grid-template-columns: 360px 1fr;
+    }
+    @media (max-width: 960px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), var(--card);
+      border: 1px solid #1b1f29; border-radius: 16px; padding: 16px 16px 20px;
+      box-shadow: 0 12px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.03);
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: .3px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .controls { display: grid; gap: 12px; margin-top: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .field input[type="number"]{
+      appearance: textfield;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #242936;
+      background: #0f1218; color: var(--text); font-size: 14px;
+      outline: none;
+    }
+    .field input[type="number"]:focus { border-color: #2f6feb; box-shadow: 0 0 0 3px rgba(47,111,235,.2); }
+
+    .hint { font-size: 12px; color: var(--muted); }
+    .buttons { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    button {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid #24314a; cursor: pointer;
+      background: #172033; color: var(--text); font-weight: 600; letter-spacing: .2px;
+    }
+    button.primary { background: #1a3a7a; border-color: #2f57a6; }
+    button:focus-visible { outline: 3px solid rgba(106,166,255,.4); outline-offset: 2px; }
+
+    .legend { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+    .tag {
+      font-size: 12px; color: var(--muted);
+      padding: 6px 8px; border: 1px dashed #283043; border-radius: 8px;
+      background: #0f151f;
+    }
+
+    .status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #0e1520; border: 1px solid #253047; }
+    .status b { color: #cde2ff; }
+    .status .ok { color: var(--accent-2); font-weight: 700; }
+    .status .warn { color: #ffcc66; font-weight: 700; }
+    .status .bad { color: var(--danger); font-weight: 700; }
+
+    .canvas-card { display: grid; gap: 10px; }
+    canvas { width: 100%; height: clamp(320px, 58vh, 640px); display: block; border-radius: 16px; background: #0c111b; border: 1px solid #1b2231; }
+
+    .foot { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 11px; background: #0d1320; border: 1px solid #223053; padding: 2px 6px; border-radius: 6px; color: #cfe2ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>四象限座標控制台</h1>
+      <div class="muted">輸入 X / Y，會即時在右側座標系中畫出 <b>垂直（x=value）</b> 與 <b>水平（y=value）</b> 線，並標出點 (x, y) 與所在象限。</div>
+
+      <div class="controls" aria-describedby="rangeHint">
+        <div class="row">
+          <div class="field">
+            <label for="xInput">X 值</label>
+            <input id="xInput" name="x" type="number" step="0.1" value="3" inputmode="decimal" aria-describedby="rangeHint" />
+          </div>
+          <div class="field">
+            <label for="yInput">Y 值</label>
+            <input id="yInput" name="y" type="number" step="0.1" value="2" inputmode="decimal" aria-describedby="rangeHint" />
+          </div>
+        </div>
+
+        <div class="hint" id="rangeHint">座標範圍預設為 <b>−10…10</b>。超出時會自動壓回邊界顯示。</div>
+
+        <div class="buttons">
+          <button class="primary" id="plotBtn" type="button">更新線圖（Enter）</button>
+          <button id="resetBtn" type="button">重置為 (3, 2)</button>
+          <button id="toggleTicksBtn" type="button">切換刻度顯示</button>
+          <button id="toggleGuidesBtn" type="button">切換虛線導引</button>
+        </div>
+
+        <div class="legend" aria-hidden="true">
+          <div class="tag">第一象限：x &gt; 0, y &gt; 0</div>
+          <div class="tag">第二象限：x &lt; 0, y &gt; 0</div>
+          <div class="tag">第三象限：x &lt; 0, y &lt; 0</div>
+          <div class="tag">第四象限：x &gt; 0, y &lt; 0</div>
+        </div>
+
+        <div class="status" role="status" aria-live="polite" id="statusBox">
+          輸入中…
+        </div>
+      </div>
+
+      <div class="foot">小技巧：在 X / Y 欄位按 <span class="kbd">Enter</span> 立即繪製；畫面縮放或視窗尺寸改變會自動重繪。</div>
+    </section>
+
+    <section class="card canvas-card" aria-label="四象限座標視覺化">
+      <canvas id="plane" aria-label="四象限座標平面（可視化）" role="img"></canvas>
+      <div class="muted">說明：深色背景為座標平面，白色粗線為 X / Y 軸，淺線為網格；<span style="color:#6aa6ff">藍色</span>虛線為 x=輸入值；<span style="color:#9be37f">綠色</span>虛線為 y=輸入值；圓點為 (x,y)。</div>
+    </section>
+  </div>
+
+  <script>
+    // —— 配置 ——————————————————————————————————————————
+    const bounds = { xmin: -10, xmax: 10, ymin: -10, ymax: 10 };
+    const gridStep = 1;         // 網格間距（單位）
+    const labelEvery = 2;       // 每隔幾格顯示數字刻度
+    const margin = 42;          // 畫布邊界留白
+    let showTicks = true;
+    let showGuides = true;
+
+    // —— DOM ————————————————————————————————————————————
+    const canvas = document.getElementById('plane');
+    const ctx = canvas.getContext('2d');
+    const xInput = document.getElementById('xInput');
+    const yInput = document.getElementById('yInput');
+    const statusBox = document.getElementById('statusBox');
+    document.getElementById('plotBtn').addEventListener('click', plotFromInputs);
+    document.getElementById('resetBtn').addEventListener('click', () => { xInput.value = 3; yInput.value = 2; plotFromInputs(); });
+    document.getElementById('toggleTicksBtn').addEventListener('click', () => { showTicks = !showTicks; draw(); });
+    document.getElementById('toggleGuidesBtn').addEventListener('click', () => { showGuides = !showGuides; draw(); });
+
+    // Enter 更新，input 即時預覽
+    [xInput, yInput].forEach(el => {
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') plotFromInputs(); });
+      el.addEventListener('input', () => draw()); // 邊輸入邊看
+    });
+
+    // —— 幾何換算 ————————————————————————————————————————
+    let DPR = Math.max(1, window.devicePixelRatio || 1);
+    let cw, ch, originX, originY, scale; // 由 resizeCanvas 設定
+
+    function resizeCanvas() {
+      // 以 CSS 大小為基準，實際像素乘上 DPR 以避免模糊
+      const rect = canvas.getBoundingClientRect();
+      cw = Math.max(300, rect.width);
+      ch = Math.max(300, rect.height);
+
+      canvas.width = Math.round(cw * DPR);
+      canvas.height = Math.round(ch * DPR);
+      canvas.style.width = cw + 'px';
+      canvas.style.height = ch + 'px';
+
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0); // 重設縮放矩陣
+
+      // 以中心為原點，使用等比縮放
+      const usableW = cw - margin * 2;
+      const usableH = ch - margin * 2;
+      const scaleX = usableW / (bounds.xmax - bounds.xmin);
+      const scaleY = usableH / (bounds.ymax - bounds.ymin);
+      scale = Math.min(scaleX, scaleY);
+
+      originX = cw / 2;
+      originY = ch / 2;
+
+      draw();
+    }
+
+    function worldToScreen(x, y) {
+      return {
+        sx: originX + x * scale,
+        sy: originY - y * scale
+      };
+    }
+
+    // —— 繪製 —————————————————————————————————————————————
+    function draw() {
+      ctx.clearRect(0, 0, cw, ch);
+      drawBackground();
+      drawGrid();
+      drawAxes();
+      const x = clamp(parseFloat(xInput.value));
+      const y = clamp(parseFloat(yInput.value));
+      drawGuidesAndPoint(x, y);
+      updateStatus(x, y);
+    }
+
+    function drawBackground() {
+      // 背景與外框
+      ctx.fillStyle = '#0c111b';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.strokeStyle = '#1b2231';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, cw - 1, ch - 1);
+    }
+
+    function drawGrid() {
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2a2f39';
+
+      // 垂直線
+      for (let x = Math.ceil(bounds.xmin); x <= bounds.xmax; x += gridStep) {
+        if (x === 0) continue; // 0 由座標軸負責
+        const { sx } = worldToScreen(x, 0);
+        ctx.beginPath();
+        ctx.moveTo(sx, margin);
+        ctx.lineTo(sx, ch - margin);
+        ctx.stroke();
+      }
+      // 水平線
+      for (let y = Math.ceil(bounds.ymin); y <= bounds.ymax; y += gridStep) {
+        if (y === 0) continue;
+        const { sy } = worldToScreen(0, y);
+        ctx.beginPath();
+        ctx.moveTo(margin, sy);
+        ctx.lineTo(cw - margin, sy);
+        ctx.stroke();
+      }
+
+      if (showTicks) {
+        ctx.fillStyle = '#9aa6bd';
+        ctx.font = '12px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = Math.ceil(bounds.xmin); x <= bounds.xmax; x += labelEvery) {
+          if (x === 0) continue;
+          const { sx } = worldToScreen(x, 0);
+          // 刻度
+          ctx.beginPath();
+          ctx.moveTo(sx, originY - 4);
+          ctx.lineTo(sx, originY + 4);
+          ctx.strokeStyle = '#3a4152';
+          ctx.stroke();
+          // 文字
+          ctx.fillText(String(x), sx, originY + 8);
+        }
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        for (let y = Math.ceil(bounds.ymin); y <= bounds.ymax; y += labelEvery) {
+          if (y === 0) continue;
+          const { sy } = worldToScreen(0, y);
+          ctx.beginPath();
+          ctx.moveTo(originX - 4, sy);
+          ctx.lineTo(originX + 4, sy);
+          ctx.strokeStyle = '#3a4152';
+          ctx.stroke();
+          ctx.fillText(String(y), originX + 8, sy);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawAxes() {
+      ctx.save();
+      // 填色標示四象限背景（淡）
+      const qAlpha = 0.06;
+      ctx.fillStyle = `rgba(106,166,255,${qAlpha})`; // 第一
+      ctx.fillRect(originX, margin, (cw - margin) - originX, (originY - margin));
+      ctx.fillStyle = `rgba(255,193,77,${qAlpha})`; // 第二
+      ctx.fillRect(margin, margin, (originX - margin), (originY - margin));
+      ctx.fillStyle = `rgba(255,114,114,${qAlpha})`; // 第三
+      ctx.fillRect(margin, originY, (originX - margin), (ch - margin) - originY);
+      ctx.fillStyle = `rgba(155,227,127,${qAlpha})`; // 第四
+      ctx.fillRect(originX, originY, (cw - margin) - originX, (ch - margin) - originY);
+
+      // 座標軸
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#e9eef5';
+      // X 軸
+      ctx.beginPath();
+      ctx.moveTo(margin, originY);
+      ctx.lineTo(cw - margin, originY);
+      ctx.stroke();
+      // Y 軸
+      ctx.beginPath();
+      ctx.moveTo(originX, margin);
+      ctx.lineTo(originX, ch - margin);
+      ctx.stroke();
+
+      // 軸標籤
+      ctx.fillStyle = '#cfe2ff';
+      ctx.font = 'bold 13px ui-sans-serif, system-ui';
+      ctx.textAlign = 'right';
+      ctx.fillText('X', cw - margin + 18, originY - 8);
+      ctx.textAlign = 'center';
+      ctx.fillText('Y', originX + 12, margin - 10);
+
+      ctx.restore();
+    }
+
+    function drawGuidesAndPoint(x, y) {
+      // 虛線導引：x=const, y=const
+      if (showGuides) {
+        ctx.save();
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 2;
+
+        // x = value（垂直）
+        ctx.strokeStyle = '#6aa6ff';
+        const sx = worldToScreen(x, 0).sx;
+        ctx.beginPath();
+        ctx.moveTo(sx, margin);
+        ctx.lineTo(sx, ch - margin);
+        ctx.stroke();
+
+        // y = value（水平）
+        ctx.strokeStyle = '#9be37f';
+        const sy = worldToScreen(0, y).sy;
+        ctx.beginPath();
+        ctx.moveTo(margin, sy);
+        ctx.lineTo(cw - margin, sy);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 點 (x, y)
+      const { sx, sy } = worldToScreen(x, y);
+      ctx.save();
+      // 外框
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0c111b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e9eef5';
+      ctx.stroke();
+      // 內心顏色
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd166';
+      ctx.fill();
+      ctx.restore();
+
+      // 座標標籤
+      ctx.save();
+      ctx.font = '12px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = '#bcd1ff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`(${round1(x)}, ${round1(y)})`, sx + 8, sy - 8);
+      ctx.restore();
+    }
+
+    // —— 狀態與輔助 ————————————————————————————————————
+    function clamp(v) {
+      if (Number.isNaN(v)) return 0;
+      if (v > bounds.xmax) return bounds.xmax;
+      if (v < bounds.xmin) return bounds.xmin;
+      return v;
+    }
+
+    function round1(n) {
+      return Math.round(n * 10) / 10;
+    }
+
+    function quadrantOf(x, y) {
+      if (x === 0 && y === 0) return '原點';
+      if (x === 0) return 'Y 軸上';
+      if (y === 0) return 'X 軸上';
+      if (x > 0 && y > 0) return '第一象限';
+      if (x < 0 && y > 0) return '第二象限';
+      if (x < 0 && y < 0) return '第三象限';
+      if (x > 0 && y < 0) return '第四象限';
+      return '';
+    }
+
+    function updateStatus(x, y) {
+      const quad = quadrantOf(x, y);
+      const isEdge = quad.includes('軸') || quad === '原點';
+      statusBox.innerHTML =
+        `目前座標 <b>(${round1(x)}, ${round1(y)})</b> ，位置：` +
+        (isEdge ? `<span class="warn">${quad}</span>` : `<span class="ok">${quad}</span>`) +
+        `。<br/>已繪製 <span style="color:#6aa6ff;font-weight:700">x=${round1(x)}</span> 與 <span style="color:#9be37f;font-weight:700">y=${round1(y)}</span> 導引線。`;
+    }
+
+    function plotFromInputs() {
+      // 讀值並（如有必要）限制範圍
+      let x = parseFloat(xInput.value);
+      let y = parseFloat(yInput.value);
+      const cx = clamp(x);
+      const cy = clamp(y);
+      if (cx !== x) xInput.value = cx;
+      if (cy !== y) yInput.value = cy;
+      draw();
+    }
+
+    // 初始
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    resizeCanvas();
+    plotFromInputs();
+  </script>
+</body>
+</html>
