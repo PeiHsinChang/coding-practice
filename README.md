@@ -20,6 +20,10 @@ yarn --cwd typescript install --frozen-lockfile
 yarn --cwd typescript tsc --noEmit
 ```
 
+## React 練習
+
+[待辦清單](react/todo-list/) 使用 React 17 練習新增與刪除項目。進入目錄後執行 `yarn install --frozen-lockfile` 和 `yarn start`。
+
 ## 後端練習
 
 進入對應目錄後執行表內指令。
@@ -40,3 +44,4 @@ Express 的資料庫連線練習獨立執行。設定 PostgreSQL 環境變數 PG
 | my-ts | typescript/ |
 | my-css-world | html/ |
 | koa-node-server | backend/koa/ |
+| todo-list-react | react/todo-list/ |
